@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Form to Google Sheet</title>
+</head>
+<body>
+  <h1>Submit Show Data</h1>
+  <form id="dataForm">
+    <label>Date: <input type="date" name="date" required></label><br><br>
+    <label>Rep: <input type="text" name="rep" required></label><br><br>
+    <label>Contact: <input type="text" name="contact" required></label><br><br>
+    <label>Artist: <input type="text" name="artist" required></label><br><br>
+    <label>Show Date: <input type="date" name="showDate" required></label><br><br>
+    <label>City: <input type="text" name="city" required></label><br><br>
+    <label>Province: <input type="text" name="province" required></label><br><br>
+    <label>Venue: <input type="text" name="venue" required></label><br><br>
+    <label>Credit $: <input type="number" name="credit" step="0.01"></label><br><br>
+    <label>Cash $: <input type="number" name="cash" step="0.01"></label><br><br>
+    <label>Venue Cut: <input type="number" name="venueCut" step="0.01"></label><br><br>
+    <label>Seller Fee: <input type="number" name="sellerFee" step="0.01"></label><br><br>
+    <label>Tips: <input type="number" name="tips" step="0.01"></label><br><br>
+    <label>Shipping: <input type="number" name="shipping" step="0.01"></label><br><br>
+    <label>Other Costs: <input type="number" name="otherCosts" step="0.01"></label><br><br>
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <p id="statusMsg"></p>
+
+  <script>
+    const form = document.getElementById('dataForm');
+    const statusMsg = document.getElementById('statusMsg');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData.entries());
+
+      try {
+        const res = await fetch('https://script.google.com/macros/s/AKfycbwtOi2_XICQyyrI2WX1DWV-ZpBrFnJTtb5NxJgGRRJDSXxIoowVDl_kG9RjmjA8HFvL/exec', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+
+        if (result.result === 'success') {
+          statusMsg.textContent = 'Data submitted successfully!';
+          form.reset();
+        } else {
+          statusMsg.textContent = 'Submission failed. Try again.';
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        statusMsg.textContent = 'Error submitting data.';
+      }
+    });
+  </script>
+</body>
+</html>
